@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "声音提示",
+    "description": "当根智能体接受请求、完成、出错或需要你留意时，在 DSH 主机上播放提示音。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

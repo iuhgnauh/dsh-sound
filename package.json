@@ -1,0 +1,66 @@
+{
+  "name": "dsh-sound",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Play sound cues on the DSH host when the root agent accepts a prompt, finishes, fails, or needs your attention.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "src/*.js",
+    "assets/*.m4a",
+    "assets/*.wav",
+    "assets/NOTICE.md",
+    "cordis.patch.yml",
+    "docs/*.md",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\""
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "^0.3.0-alpha.1 || ^0.4.0-alpha.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "sound",
+    "macos",
+    "windows",
+    "linux"
+  ],
+  "author": "huanghui",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iuhgnauh/dsh-sound.git"
+  },
+  "bugs": {
+    "url": "https://github.com/iuhgnauh/dsh-sound/issues"
+  },
+  "homepage": "https://github.com/iuhgnauh/dsh-sound#readme",
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Sound cues",
+    "description": "Play sound cues on the DSH host when the root agent accepts a prompt, finishes, fails, or needs your attention.",
+    "detail": "docs/DETAIL.md"
+  }
+}

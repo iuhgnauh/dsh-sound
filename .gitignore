@@ -1,0 +1,17 @@
+# Operating system metadata
+.DS_Store
+._*
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Editor temporary files
+*.swp
+*.swo
+*~
+node_modules/
+dist/
+coverage/
+*.log

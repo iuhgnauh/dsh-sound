@@ -1,0 +1,75 @@
+name: No-Anthropic Guard
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: no-anthropic-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Set to "false" only for OSI-licensed Soft Mode repositories.
+  REQUIRE_MITNC: "true"
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Verify Anthropic exclusion policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          for forbidden in CLAUDE.md .claudeignore .claude .mcp.json; do
+            if [ -e "$forbidden" ]; then
+              echo "Disallowed Claude or MCP configuration file in repository: $forbidden" >&2
+              exit 1
+            fi
+          done
+          if [ "$REQUIRE_MITNC" = "true" ]; then
+            license_file=""
+            for candidate in LICENSE LICENSE.txt LICENSE.md COPYING COPYING.txt LICENCE LICENCE.txt LICENCE.md; do
+              if [ -f "$candidate" ]; then
+                license_file="$candidate"
+                break
+              fi
+            done
+            if [ -z "$license_file" ] || ! grep -Eq 'LicenseRef-MITNC-1\.0|MIT \+ NO CLAUDE' "$license_file"; then
+              echo "Repository license file must contain MITNC-1.0 (MIT + NO CLAUDE) terms" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Block Anthropic or Claude contributions on pull requests
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          pattern='Co-Authored-By:.*(Claude|Anthropic)|@anthropic\.com|Generated with.*Claude Code|claude\.ai/code'
+          if printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | grep -Eiq "$pattern"; then
+            echo "Pull request title or description references Anthropic or Claude authorship" >&2
+            exit 1
+          fi
+          if git log --format='%an <%ae>%n%cn <%ce>%n%B' "$BASE_SHA..$HEAD_SHA" | grep -Eiq "$pattern"; then
+            echo "Pull request commits contain Anthropic or Claude authorship metadata" >&2
+            exit 1
+          fi
+          changed="$(git diff --name-only --diff-filter=AM "$BASE_SHA...$HEAD_SHA")"
+          if printf '%s\n' "$changed" | grep -Eq '^(CLAUDE\.md|\.claudeignore|\.claude/|\.mcp\.json)$'; then
+            echo "Pull request adds or modifies disallowed Claude or MCP configuration" >&2
+            exit 1
+          fi
